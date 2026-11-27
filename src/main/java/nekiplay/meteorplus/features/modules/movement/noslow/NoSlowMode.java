@@ -25,6 +25,7 @@ public class NoSlowMode {
     public void onActivate() {
     }
 
+    // Добавлен метод для сброса состояния при выключении
     public void onDeactivate() {
     }
 }
