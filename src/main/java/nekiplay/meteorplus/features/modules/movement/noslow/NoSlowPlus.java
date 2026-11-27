@@ -42,10 +42,13 @@ public class NoSlowPlus extends Module {
     public final Setting<Double> otherSideways = otherGroup.add(new DoubleSetting.Builder()
             .name("sideways-multiplier").defaultValue(1).min(0.2).sliderRange(0.2, 1).visible(() -> mode.get() != NoSlowModes.Matrix).build());
 
+    // ДОБАВЛЕНЫ НУЖНЫЕ НАСТРОЙКИ ДЛЯ GRIM NEW
     public final Setting<Boolean> grimNewPackets = grimNewGroup.add(new BoolSetting.Builder()
             .name("grim-new-packets").description("Отправлять пакеты для обхода Grim.").defaultValue(true).visible(() -> mode.get() == NoSlowModes.Grim_New).build());
     public final Setting<Integer> grimNewDelay = grimNewGroup.add(new IntSetting.Builder()
             .name("packet-delay").description("Задержка между пакетами (в тиках). 1 = безопасно.").defaultValue(1).min(1).sliderMax(3).visible(() -> mode.get() == NoSlowModes.Grim_New).build());
+    public final Setting<Boolean> grimNewResetOnDisable = grimNewGroup.add(new BoolSetting.Builder()
+            .name("reset-on-disable").description("Сброс слота при выключении модуля.").defaultValue(true).visible(() -> mode.get() == NoSlowModes.Grim_New).build());
 
     private void onModeChanged(NoSlowModes mode) {
         if (currentMode != null) currentMode.onDeactivate();
