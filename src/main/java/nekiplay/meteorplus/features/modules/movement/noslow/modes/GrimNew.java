@@ -43,7 +43,7 @@ public class GrimNew extends NoSlowMode {
 
         long now = System.currentTimeMillis();
         // Используем задержку, чтобы Grim не флагал BadPackets за два пакета в одном тике
-        if (now - lastPacketTime < (settings.grimNewDelay.get() * 50L)) return; 
+        if (now - lastPacketTime < (settings.grimNewDelay.get() * 50L)) return;
 
         InteractionHand hand = mc.player.getUsedItemHand();
         if (hand == null) return;
@@ -59,12 +59,12 @@ public class GrimNew extends NoSlowMode {
                 originalSlot = mc.player.getInventory().getSelectedSlot();
                 int next = (originalSlot + 1) % 9;
                 network.send(new ServerboundSetCarriedItemPacket(next));
-                mc.player.getInventory().selected = next;
+                mc.player.getInventory().selectedSlot = next; // ИСПРАВЛЕНО: selectedSlot вместо selected
                 lastPacketTime = now;
             } else {
                 if (originalSlot != -1) {
                     network.send(new ServerboundSetCarriedItemPacket(originalSlot));
-                    mc.player.getInventory().selected = originalSlot;
+                    mc.player.getInventory().selectedSlot = originalSlot; // ИСПРАВЛЕНО
                     isSwitching = false;
                     originalSlot = -1;
                 }
@@ -74,10 +74,12 @@ public class GrimNew extends NoSlowMode {
 
     @Override
     public void onDeactivate() {
+        if (!settings.grimNewResetOnDisable.get()) return;
+
         // Принудительный сброс слота при выключении
         if (mc.player != null && mc.getConnection() != null) {
             if (isSwitching && originalSlot != -1) {
-                mc.player.getInventory().selected = originalSlot;
+                mc.player.getInventory().selectedSlot = originalSlot; // ИСПРАВЛЕНО
                 mc.getConnection().send(new ServerboundSetCarriedItemPacket(originalSlot));
             } else if (mc.player.isUsingItem()) {
                 int slot = mc.player.getInventory().getSelectedSlot();
