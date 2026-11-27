@@ -9,14 +9,17 @@ import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.InteractionHand;
 
 public class GrimNew extends NoSlowMode {
+    private long lastPacketTime = 0;
+    private boolean isSwitching = false;
+    private int originalSlot = -1;
+
     public GrimNew() {
         super(NoSlowModes.Grim_New);
     }
 
     @Override
     public void onUse(PlayerUseMultiplierEvent event) {
-        boolean using = mc.player.isUsingItem()
-                && mc.player.getUsedItemHand() != null;
+        boolean using = mc.player.isUsingItem() && mc.player.getUsedItemHand() != null;
 
         if (using) {
             event.setForward(settings.usingForward.get().floatValue());
@@ -38,33 +41,51 @@ public class GrimNew extends NoSlowMode {
         ClientPacketListener network = mc.getConnection();
         if (network == null) return;
 
+        long now = System.currentTimeMillis();
+        // Используем задержку, чтобы Grim не флагал BadPackets за два пакета в одном тике
+        if (now - lastPacketTime < (settings.grimNewDelay.get() * 50L)) return; 
+
         InteractionHand hand = mc.player.getUsedItemHand();
         if (hand == null) return;
 
         if (hand == InteractionHand.MAIN_HAND) {
+            // Фейковое использование оффхенда сбивает проверку использования главной руки
             network.send(new ServerboundUseItemPacket(InteractionHand.OFF_HAND, 0, 0, 0));
+            lastPacketTime = now;
         } else {
-            flipSlot(network);
+            // Для оффхенда делаем свич слота туда-обратно
+            if (!isSwitching) {
+                isSwitching = true;
+                originalSlot = mc.player.getInventory().getSelectedSlot();
+                int next = (originalSlot + 1) % 9;
+                network.send(new ServerboundSetCarriedItemPacket(next));
+                mc.player.getInventory().selected = next;
+                lastPacketTime = now;
+            } else {
+                if (originalSlot != -1) {
+                    network.send(new ServerboundSetCarriedItemPacket(originalSlot));
+                    mc.player.getInventory().selected = originalSlot;
+                    isSwitching = false;
+                    originalSlot = -1;
+                }
+            }
         }
-    }
-
-    private void flipSlot(ClientPacketListener network) {
-        int slot = mc.player.getInventory().getSelectedSlot();
-        int next = (slot + 1) % 9;
-        network.send(new ServerboundSetCarriedItemPacket(next));
-        network.send(new ServerboundSetCarriedItemPacket(slot));
     }
 
     @Override
     public void onDeactivate() {
-        if (!settings.grimNewResetOnDisable.get()) return;
-        if (mc.player == null) return;
-
-        ClientPacketListener network = mc.getConnection();
-        if (network == null) return;
-
-        if (mc.player.isUsingItem() || mc.player.getUsedItemHand() != null) {
-            flipSlot(network);
+        // Принудительный сброс слота при выключении
+        if (mc.player != null && mc.getConnection() != null) {
+            if (isSwitching && originalSlot != -1) {
+                mc.player.getInventory().selected = originalSlot;
+                mc.getConnection().send(new ServerboundSetCarriedItemPacket(originalSlot));
+            } else if (mc.player.isUsingItem()) {
+                int slot = mc.player.getInventory().getSelectedSlot();
+                mc.getConnection().send(new ServerboundSetCarriedItemPacket((slot + 1) % 9));
+                mc.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+            }
         }
+        isSwitching = false;
+        originalSlot = -1;
     }
 }
