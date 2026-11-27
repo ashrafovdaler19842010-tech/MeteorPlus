@@ -1,11 +1,7 @@
 package nekiplay.meteorplus.features.modules.movement.noslow;
 
 import meteordevelopment.meteorclient.events.world.TickEvent;
-import meteordevelopment.meteorclient.settings.BoolSetting;
-import meteordevelopment.meteorclient.settings.DoubleSetting;
-import meteordevelopment.meteorclient.settings.EnumSetting;
-import meteordevelopment.meteorclient.settings.Setting;
-import meteordevelopment.meteorclient.settings.SettingGroup;
+import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
@@ -18,7 +14,6 @@ public class NoSlowPlus extends Module {
     }
 
     public SettingGroup defaultGroup = settings.getDefaultGroup();
-
     private NoSlowMode currentMode;
 
     public final Setting<NoSlowModes> mode = defaultGroup.add(new EnumSetting.Builder<NoSlowModes>()
@@ -35,71 +30,25 @@ public class NoSlowPlus extends Module {
     public SettingGroup grimNewGroup = settings.createGroup("Grim New");
 
     public final Setting<Double> usingForward = usingItemGroup.add(new DoubleSetting.Builder()
-            .name("forward-multiplier")
-            .defaultValue(1)
-            .min(0.2)
-            .sliderRange(0.2, 1)
-            .visible(() -> mode.get() != NoSlowModes.Matrix)
-            .build());
-
+            .name("forward-multiplier").defaultValue(1).min(0.2).sliderRange(0.2, 1).visible(() -> mode.get() != NoSlowModes.Matrix).build());
     public final Setting<Double> usingSideways = usingItemGroup.add(new DoubleSetting.Builder()
-            .name("sideways-multiplier")
-            .defaultValue(1)
-            .min(0.2)
-            .sliderRange(0.2, 1)
-            .visible(() -> mode.get() != NoSlowModes.Matrix)
-            .build());
-
+            .name("sideways-multiplier").defaultValue(1).min(0.2).sliderRange(0.2, 1).visible(() -> mode.get() != NoSlowModes.Matrix).build());
     public final Setting<Double> sneakForward = sneakGroup.add(new DoubleSetting.Builder()
-            .name("forward-multiplier")
-            .defaultValue(1)
-            .min(0.2)
-            .sliderRange(0.2, 1)
-            .visible(() -> mode.get() != NoSlowModes.Matrix)
-            .build());
-
+            .name("forward-multiplier").defaultValue(1).min(0.2).sliderRange(0.2, 1).visible(() -> mode.get() != NoSlowModes.Matrix).build());
     public final Setting<Double> sneakSideways = sneakGroup.add(new DoubleSetting.Builder()
-            .name("sideways-multiplier")
-            .defaultValue(1)
-            .min(0.2)
-            .sliderRange(0.2, 1)
-            .visible(() -> mode.get() != NoSlowModes.Matrix)
-            .build());
-
+            .name("sideways-multiplier").defaultValue(1).min(0.2).sliderRange(0.2, 1).visible(() -> mode.get() != NoSlowModes.Matrix).build());
     public final Setting<Double> otherForward = otherGroup.add(new DoubleSetting.Builder()
-            .name("forward-multiplier")
-            .defaultValue(1)
-            .min(0.2)
-            .sliderRange(0.2, 1)
-            .visible(() -> mode.get() != NoSlowModes.Matrix)
-            .build());
-
+            .name("forward-multiplier").defaultValue(1).min(0.2).sliderRange(0.2, 1).visible(() -> mode.get() != NoSlowModes.Matrix).build());
     public final Setting<Double> otherSideways = otherGroup.add(new DoubleSetting.Builder()
-            .name("sideways-multiplier")
-            .defaultValue(1)
-            .min(0.2)
-            .sliderRange(0.2, 1)
-            .visible(() -> mode.get() != NoSlowModes.Matrix)
-            .build());
+            .name("sideways-multiplier").defaultValue(1).min(0.2).sliderRange(0.2, 1).visible(() -> mode.get() != NoSlowModes.Matrix).build());
 
     public final Setting<Boolean> grimNewPackets = grimNewGroup.add(new BoolSetting.Builder()
-            .name("grim-new-packets")
-            .description("Slot flip / fake offhand use packets for Grim.")
-            .defaultValue(true)
-            .visible(() -> mode.get() == NoSlowModes.Grim_New)
-            .build());
-
-    public final Setting<Boolean> grimNewResetOnDisable = grimNewGroup.add(new BoolSetting.Builder()
-            .name("reset-on-disable")
-            .description("Flip the slot once on disable so the server drops a lingering use state.")
-            .defaultValue(true)
-            .visible(() -> mode.get() == NoSlowModes.Grim_New)
-            .build());
+            .name("grim-new-packets").description("Отправлять пакеты для обхода Grim.").defaultValue(true).visible(() -> mode.get() == NoSlowModes.Grim_New).build());
+    public final Setting<Integer> grimNewDelay = grimNewGroup.add(new IntSetting.Builder()
+            .name("packet-delay").description("Задержка между пакетами (в тиках). 1 = безопасно.").defaultValue(1).min(1).sliderMax(3).visible(() -> mode.get() == NoSlowModes.Grim_New).build());
 
     private void onModeChanged(NoSlowModes mode) {
-        if (currentMode != null) {
-            currentMode.onDeactivate();
-        }
+        if (currentMode != null) currentMode.onDeactivate();
         switch (mode) {
             case Vanilla -> currentMode = new Vanilla();
             case NCP_Strict -> currentMode = new NCPStrict();
